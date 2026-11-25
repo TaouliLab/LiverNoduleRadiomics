@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import socket
 import sys
 import threading
@@ -78,7 +77,7 @@ def run_check(args) -> None:
     from . import __version__
 
     print(f"livernoduleclf {__version__} | Python {platform.python_version()} on {platform.system()}")
-    converter = shutil.which(str(dcm2niix.bin))               # also finds dcm2niix.exe on Windows
+    converter = any(Path(dcm2niix.bin + ending).is_file() for ending in ("", ".exe"))     # the program is dcm2niix.exe on Windows
     print(f"PyRadiomics {radiomics.__version__} | PyTorch {torch.__version__} | dcm2niix {'found' if converter else 'MISSING'}")
     models = available(args.models_dir)
     print(f"Models: {len(models)} in {args.models_dir}")
