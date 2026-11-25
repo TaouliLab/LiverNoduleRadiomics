@@ -20,6 +20,7 @@ export const app = {
   sequences: {},        // sequence key -> display name
   models: [],
   kase: null,           // the open case as the server describes it
+  compute: null,        // what liver segmentation runs on: {name, fast, advice}
   step: "case",
   screen: null,         // the current screen's {leave, destroy} hooks, if it has any
   volumes: new Map(),   // volume id -> Volume, kept while the case is open
@@ -107,7 +108,7 @@ window.addEventListener("unhandledrejection", (event) => app.error(event.reason)
 
 try {
   const session = await api.get("/session");
-  Object.assign(app, {sequences: session.sequences, models: session.models, kase: session.case});
+  Object.assign(app, {sequences: session.sequences, models: session.models, kase: session.case, compute: session.compute});
   document.getElementById("version").textContent = `v${session.version}`;
   window.livernoduleclf = app;     // handle for the browser console and automated tests
   await app.go(app.kase && app.reachable(app.kase.step) ? app.kase.step : "case");

@@ -9,7 +9,7 @@ import threading
 import webbrowser
 from pathlib import Path
 
-from . import dicom, pipeline
+from . import dicom, liverseg, pipeline
 from .app import limit_threads
 from .bundle import MODELS_DIR, Bundle, available
 
@@ -55,10 +55,35 @@ def run_app(args) -> None:
             probe.bind(("127.0.0.1", 0))
             port = probe.getsockname()[1]
     url = f"http://127.0.0.1:{port}/?token={app.state.token}"
+    print(_compute_line(app.state.session.compute), flush=True)
     print(f"livernoduleclf app: {url}\nResearch use only. Press Ctrl+C to stop.", flush=True)
     if not args.no_browser:
         threading.Timer(1.0, webbrowser.open, [url]).start()
     uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+
+
+def _compute_line(compute: dict) -> str:
+    return f"Liver segmentation runs on: {compute['name']}" + (f"\n  {compute['advice']}" if compute["advice"] else "")
+
+
+def run_check(args) -> None:
+    """Print what is installed and what liver segmentation will run on; fails when something needed is missing."""
+    import platform
+
+    import dcm2niix
+    import radiomics
+    import torch
+
+    from . import __version__
+
+    print(f"livernoduleclf {__version__} | Python {platform.python_version()} on {platform.system()}")
+    print(f"PyRadiomics {radiomics.__version__} | PyTorch {torch.__version__} | dcm2niix {'found' if Path(dcm2niix.bin).is_file() else 'MISSING'}")
+    models = available(args.models_dir)
+    print(f"Models: {len(models)} in {args.models_dir}")
+    print(_compute_line(liverseg.compute()))
+    if not models or not Path(dcm2niix.bin).is_file():
+        raise SystemExit("The installation is incomplete.")
+    print("The installation is complete.")
 
 
 def run_predict(args) -> None:
@@ -131,6 +156,10 @@ def main(argv=None) -> None:
     models = commands.add_parser("models", help="list the model bundles")
     models.add_argument("--models-dir", default=MODELS_DIR)
     models.set_defaults(run=run_models)
+
+    check = commands.add_parser("check", help="check the installation and say what liver segmentation will run on")
+    check.add_argument("--models-dir", default=MODELS_DIR)
+    check.set_defaults(run=run_check)
 
     args = parser.parse_args(argv)
     args.run(args)

@@ -1,29 +1,39 @@
 name: Tests
 
-# Installs the tool as the README describes and runs the tests, on Windows and Linux.
+# Installs the tool as the README describes and runs the tests: on Windows with the installer, on Linux with the commands.
 on:
   workflow_dispatch:
   push:
     branches: [main]
 
 jobs:
-  install-and-test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install with install_windows.bat
+        shell: cmd
+        run: call install_windows.bat
+      - name: Test
+        shell: cmd
+        run: |
+          call scripts\find_conda.bat || exit /b 1
+          call "%CONDA_BAT%" activate livernoduleclf || exit /b 1
+          python -m pip install --find-links wheels -c constraints.txt -e ".[test]" || exit /b 1
+          python -m playwright install chromium || exit /b 1
+          python -m pytest tests -q || exit /b 1
+  linux:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Install
-        shell: bash
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           pip install --find-links wheels -c constraints.txt -e ".[test]"
+          livernoduleclf check
           playwright install chromium
       - name: Test
-        shell: bash
         run: pytest tests -q

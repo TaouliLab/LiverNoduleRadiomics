@@ -2,12 +2,23 @@
 and masks are always written on the grid of the image they belong to."""
 from __future__ import annotations
 
+import os
+import shutil
 from pathlib import Path
 
 import numpy as np
 import SimpleITK as sitk
 
 ORTHONORMAL_TOLERANCE = 1e-4
+
+
+def link_or_copy(source, target) -> None:
+    """Make `target` stand for the file `source`: a symbolic link, or a copy where links are not allowed (Windows
+    grants them only to administrators and in developer mode)."""
+    try:
+        os.symlink(Path(source).resolve(), target)
+    except OSError:
+        shutil.copyfile(source, target)
 
 
 def canonical(image: sitk.Image, interpolator=sitk.sitkLinear) -> sitk.Image:

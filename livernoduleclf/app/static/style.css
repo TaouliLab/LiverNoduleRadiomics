@@ -145,7 +145,14 @@ kbd { font: 10px var(--mono); color: var(--muted); border: 1px solid var(--line)
 .bar-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
 .bar-fill.indeterminate { width: 35% !important; animation: slide 1.4s ease-in-out infinite alternate; }
 @keyframes slide { from { margin-left: 0; } to { margin-left: 65%; } }
-.bar-text { margin-top: 6px; color: var(--muted); min-height: 18px; }
+.bar-line { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; color: var(--muted); min-height: 18px; }
+.bar-clock { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.compute { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.compute b { color: var(--text); }
+.compute.slow { padding: 10px 12px; border: 1px solid var(--warn); border-radius: 7px; color: var(--text); overflow-wrap: anywhere; }
+.compute.slow b { color: var(--warn); }
+.guide-note { grid-column: 1 / -1; }
+.guide-note .compute { margin: 0; }
 
 /* --- step 2: sequences --- */
 .sequences { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; overflow: hidden; }

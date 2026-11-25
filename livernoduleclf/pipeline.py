@@ -44,7 +44,8 @@ def process(case: Case, bundle: Bundle, device: str = "auto", folds=None, liver_
     to_segment = {s: case.volumes[s] for s in needed if s not in liver}
     if to_segment:
         progress(0.02, f"Segmenting the liver on {len(to_segment)} sequence(s)")
-        liver.update(liverseg.segment(to_segment, folder / "liver", device, folds, cancel=cancel))
+        liver.update(liverseg.segment(to_segment, folder / "liver", device, folds, cancel=cancel,
+                                      progress=lambda fraction, message: progress(0.02 + 0.4 * fraction, message)))
 
     source_image = io.read_image(case.volumes[case.source])
     source_lesion = io.on_grid(io.read_mask(case.lesion_mask), source_image)

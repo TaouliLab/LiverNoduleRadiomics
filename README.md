@@ -12,28 +12,50 @@ statistics, tables and figures; see "Reproduce the study").
 
 ## Install
 
+### Windows
+
+1. Install [Miniconda](https://www.anaconda.com/download/success) with the default options, unless Anaconda or Miniconda
+   is already on the computer.
+2. Download this repository (the green **Code** button, then **Download ZIP**) and unzip it, or clone it with git.
+3. Double-click **`install_windows.bat`** in the unzipped folder. It sets everything up, which takes several minutes, and
+   ends with "Installation finished".
+4. Start the app with the **LiverNoduleRadiomics** shortcut on the Desktop, or by double-clicking `start_windows.bat`.
+
+The installer chooses PyTorch with GPU support when the computer has an NVIDIA graphics card. It can be run again at any
+time, for example after a graphics card or its driver was added.
+
+### macOS and Linux
+
 Python 3.10 or 3.11 is needed. Run these commands in the folder of the repository:
 
 ```bash
 conda create -n livernoduleclf python=3.11 -y && conda activate livernoduleclf
-pip install torch            # choose the build for your system at https://pytorch.org
+pip install torch==2.8.0     # Linux with an NVIDIA graphics card: add  --index-url https://download.pytorch.org/whl/cu126
 pip install --find-links wheels -c constraints.txt -e .
+livernoduleclf check
 ```
 
-PyRadiomics publishes no ready-made package for these Python versions. `wheels/` therefore holds PyRadiomics 3.1.0 built
-from its official source for Windows, macOS and Linux (x86-64), so that no compiler is needed. On another platform, build
-it first, which needs a C compiler:
+On an Intel Mac, install `torch` without the version.
 
-```bash
-pip install "numpy<2" "setuptools<75" wheel versioneer
-pip install --no-build-isolation "pyradiomics @ git+https://github.com/AIM-Harvard/pyradiomics.git@v3.1.0"
-```
+### Graphics card
 
-`constraints.txt` pins the versions the models were developed with; feature values depend on them.
-A GPU is optional. With one, a case is processed in one to two minutes. Without one, liver segmentation uses a single
-ensemble member and takes several minutes per sequence.
+`livernoduleclf check` lists what is installed and says whether liver segmentation will run on a graphics card. With one,
+a case is processed in one to two minutes. Without one, liver segmentation uses a single ensemble member and takes
+several minutes per sequence; the app then says so on its first screen and tells you what to do.
+
+### What is installed
+
+`constraints.txt` pins the versions the models were developed with; feature values depend on them. `wheels/` holds
+PyRadiomics 3.1.0 built from its official source for Python 3.10 and 3.11 on Windows, macOS and Linux (x86-64), because
+PyRadiomics publishes no ready-made package for these Python versions.
+
+Only on a platform that `wheels/` does not cover, PyRadiomics has to be built before the steps above, which needs a C
+compiler: `pip install "numpy<2" "setuptools<75" wheel versioneer`, then
+`pip install --no-build-isolation "pyradiomics @ git+https://github.com/AIM-Harvard/pyradiomics.git@v3.1.0"`.
 
 ## Use the app
+
+On Windows, use the **LiverNoduleRadiomics** shortcut. Elsewhere:
 
 ```bash
 livernoduleclf app

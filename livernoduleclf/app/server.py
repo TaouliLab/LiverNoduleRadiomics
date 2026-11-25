@@ -65,6 +65,7 @@ class Session:
     def __init__(self, models_dir, work_dir, device: str, folds):
         self.models_dir, self.work_dir = Path(models_dir), Path(work_dir)
         self.device, self.folds = device, folds
+        self.compute = liverseg.compute(device)                 # shown to the user: what liver segmentation runs on
         self.runner = Runner()
         self.jobs: dict[str, Job] = {}
         self.bundles: dict[str, Bundle] = {}
@@ -175,7 +176,8 @@ class Session:
                 return
             job.report(0.05, f"Segmenting the liver on {len(missing)} volume(s)")
             try:
-                masks = liverseg.segment(missing, case.folder / "liver", self.device, self.folds, cancel=job.cancel_event)
+                masks = liverseg.segment(missing, case.folder / "liver", self.device, self.folds, cancel=job.cancel_event,
+                                         progress=job.show)
             except liverseg.Stopped:
                 raise Cancelled() from None
             job.report(0.95, "Liver segmentation finished")          # a cancelled job stops here, before its result is kept
@@ -314,7 +316,8 @@ def create_app(models_dir=MODELS_DIR, work_dir=None, token: str | None = None, d
 
     @api.get("/session")
     def get_session():
-        return {"version": __version__, "sequences": SEQUENCES, "models": session.models(), "case": session.summary()}
+        return {"version": __version__, "sequences": SEQUENCES, "models": session.models(), "case": session.summary(),
+                "compute": session.compute}
 
     @api.get("/models")
     def get_models():

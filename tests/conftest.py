@@ -39,7 +39,7 @@ def study(tmp_path_factory) -> Path:
 @pytest.fixture
 def fast_pipeline(monkeypatch):
     """Replace liver segmentation and lesion processing by stand-ins that write the same kinds of files."""
-    def segment(images, out_dir, device="auto", folds=None, on_line=None, cancel=None):
+    def segment(images, out_dir, device="auto", folds=None, on_line=None, cancel=None, progress=None):
         masks = {}
         for name, path in images.items():
             image = sitk.ReadImage(str(path))

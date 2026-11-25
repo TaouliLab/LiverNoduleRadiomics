@@ -35,6 +35,7 @@ class Job:
     message: str = ""
     error: str = ""
     result: object = None
+    after: "Job | None" = field(default=None, repr=False)        # the job this one waits for
     finished: threading.Event = field(default_factory=threading.Event, repr=False)
     _cancel: threading.Event = field(default_factory=threading.Event, repr=False)
 
@@ -42,6 +43,10 @@ class Job:
         """Progress callback for the work; it is also where a cancelled job stops."""
         if self._cancel.is_set():
             raise Cancelled()
+        self.show(fraction, message)
+
+    def show(self, fraction: float, message: str = "") -> None:
+        """Progress from a thread that must not be interrupted, such as the reader of a subprocess."""
         self.progress, self.message = float(fraction), message
 
     def cancel(self) -> None:
@@ -57,8 +62,11 @@ class Job:
         return self._cancel
 
     def snapshot(self) -> dict:
-        return {"id": self.id, "kind": self.kind, "state": self.state, "progress": round(self.progress, 3),
-                "message": self.message, "error": self.error}
+        shown = {"id": self.id, "kind": self.kind, "state": self.state, "progress": round(self.progress, 3),
+                 "message": self.message, "error": self.error}
+        if self.state == "queued" and self.after is not None and not self.after.finished.is_set():
+            shown["waiting_for"] = {"kind": self.after.kind, "progress": round(self.after.progress, 3), "message": self.after.message}
+        return shown
 
 
 class Runner:
@@ -68,7 +76,7 @@ class Runner:
 
     def start(self, kind: str, work, heavy: bool = False, after: Job | None = None) -> Job:
         """Run `work(job)` in a new thread. A heavy job waits its turn, and any job waits for `after` to end."""
-        job = Job(kind)
+        job = Job(kind, after=after)
         self.jobs[job.id] = job
         threading.Thread(target=self._run, args=(job, work, heavy, after), daemon=True, name=f"job-{kind}").start()
         return job

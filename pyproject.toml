@@ -26,7 +26,8 @@ dependencies = [
     "dcm2niix>=1.0.20220715",
     "fastapi>=0.110",
     "uvicorn>=0.27",
-    "liversegmri @ git+https://github.com/TaouliLab/LiverSegMRI.git",
+    # the commit the models were developed with, as an archive so that installing does not need git
+    "liversegmri @ https://github.com/TaouliLab/LiverSegMRI/archive/380cdbebe2743111feade53997ad5c344d08d3ad.zip",
 ]
 
 [project.optional-dependencies]

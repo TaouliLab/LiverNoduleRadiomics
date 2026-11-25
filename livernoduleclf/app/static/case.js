@@ -2,7 +2,7 @@
 
 import {api, follow} from "./api.js";
 import {folderChooser} from "./browse.js";
-import {h, progressBar} from "./dom.js";
+import {computeNote, h, progressBar} from "./dom.js";
 
 // Models that take the same inputs are one choice; the classifier is chosen within it.
 function inputSets(models) {
@@ -123,6 +123,7 @@ export function showCase(root, app) {
     h("section", {class: "panel"}, h("h2", {}, "Model"),
       h("p", {class: "muted"}, "Choose what the prediction is based on. Models without images need no study folder and no drawing."),
       cards), side,
+    app.compute && !app.compute.fast ? h("section", {class: "guide-note"}, computeNote(app.compute)) : "",
     h("section", {class: "guide"}, guide.map(([verb, rest], index) =>
       h("div", {class: "guide-step"}, h("span", {class: "guide-number"}, String(index + 1)),
         h("p", {}, h("b", {}, verb), ` ${rest}`))))));

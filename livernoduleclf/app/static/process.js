@@ -1,7 +1,7 @@
 // Step 4: run the processing job, then review the lesion contour on every sequence.
 
 import {api, follow} from "./api.js";
-import {h, progressBar} from "./dom.js";
+import {computeNote, h, progressBar} from "./dom.js";
 import {loadPanels, panelKeys, readoutText} from "./segment.js";
 import {LESION, LIVER, Viewer} from "./viewer.js";
 
@@ -16,7 +16,8 @@ export function showProcess(root, app) {
     const bar = progressBar();
     page.replaceChildren(h("section", {class: "panel center-card", id: "processing"},
       h("h2", {}, "Processing the case"),
-      h("p", {class: "muted"}, "The liver is segmented on each sequence, the lesion is transferred from the sequence it was drawn on to the others, and its image features are measured. This can take several minutes."),
+      h("p", {class: "muted"}, "The liver is segmented on each sequence, the lesion is transferred from the sequence it was drawn on to the others, and its image features are measured. With a graphics card this takes one to two minutes."),
+      computeNote(app.compute),
       bar.element,
       h("div", {class: "actions"}, h("button", {type: "button", onclick: () => app.go("segment")}, "Back to drawing"))));
     try {

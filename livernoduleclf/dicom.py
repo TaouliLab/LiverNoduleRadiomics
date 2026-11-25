@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
@@ -148,13 +147,6 @@ def scan(folder, progress=_quiet) -> list[Series]:
 
 
 # --- conversion ------------------------------------------------------------------------------------------
-def _link(source: Path, target: Path) -> None:
-    try:
-        os.symlink(source.resolve(), target)
-    except OSError:                                     # e.g. Windows without the symlink privilege
-        shutil.copyfile(source, target)
-
-
 def _dcm2niix(links: Path, out: Path) -> list[tuple]:
     """(image, sidecar fields, b-values, file suffix) for every file dcm2niix makes of one series; [] if it fails."""
     import dcm2niix
@@ -201,7 +193,7 @@ def convert(series_list, out_dir, progress=_quiet) -> list[Volume]:
             links.mkdir()
             raw.mkdir()
             for index, file in enumerate(series.files):
-                _link(Path(file), links / f"{index:06d}.dcm")
+                io.link_or_copy(file, links / f"{index:06d}.dcm")
             for image, sidecar, b_values, suffix in _dcm2niix(links, raw) or _simpleitk(links):
                 if image.GetDimension() not in (3, 4) or image.GetNumberOfComponentsPerPixel() != 1:
                     continue                            # single slices and colour images are not volumes to choose
