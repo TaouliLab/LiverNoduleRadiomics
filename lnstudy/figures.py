@@ -238,7 +238,7 @@ def waterfall(exp: Experiment, column: tuple, folder, lesion: str):
     prediction = explain_lesion(exp, column, lesion)
     names = {"result": "Probability of Malignancy", "start": "Development Cohort Prevalence"}
     _save(plots.waterfall(prediction, width=6.2, **names), folder, f"waterfall_{lesion}")
-    _save(plots.waterfall(prediction, width=4.8, row_height=0.27, **names), folder, f"waterfall_{lesion}_panel")
+    _save(plots.waterfall(prediction, width=5.7, row_height=0.27, **names), folder, f"waterfall_{lesion}_panel")
     return prediction
 
 
