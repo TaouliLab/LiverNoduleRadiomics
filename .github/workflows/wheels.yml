@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-14, ubuntu-latest]
+        os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/setup-python@v5
@@ -52,6 +52,9 @@ jobs:
           CIBW_BUILD: "cp310-* cp311-*"
           CIBW_SKIP: "*-musllinux_* *-win32 *_i686"
           CIBW_ARCHS_MACOS: "x86_64 arm64"
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
+          # the test installs the packages PyRadiomics imports; none of them may be compiled from source
+          CIBW_ENVIRONMENT: PIP_ONLY_BINARY=numpy,SimpleITK,PyWavelets
           CIBW_BUILD_FRONTEND: "pip; args: --no-build-isolation"
           CIBW_BEFORE_BUILD: python -m pip install numpy==1.26.4 "setuptools<75" wheel versioneer
           CIBW_TEST_REQUIRES: numpy==1.26.4
