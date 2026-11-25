@@ -201,13 +201,16 @@ def per_patient(y, p, groups) -> tuple[np.ndarray, np.ndarray]:
 
 # --- association tables ---------------------------------------------------------------------------------------
 def gee_logistic(table: pd.DataFrame, outcome: str, predictors: list, group: str) -> pd.DataFrame:
-    """Logistic regression with an intercept and an exchangeable within-patient correlation (GEE).
-    Returns odds ratios with 95% intervals and p-values; rows with missing values are dropped."""
+    """Logistic regression fitted as a generalized estimating equation with an intercept, the patient as cluster, an
+    independence working correlation and robust (sandwich) standard errors. The odds ratios are population-averaged and
+    stay consistent when a predictor differs between the lesions of a patient; the intervals and p-values allow for
+    the correlation among those lesions. Returns odds ratios with 95% intervals and p-values; rows with missing values
+    are dropped."""
     import statsmodels.api as sm
 
     data = table[[outcome, group] + predictors].dropna()
     model = sm.GEE(data[outcome].astype(float), sm.add_constant(data[predictors].astype(float)), groups=data[group],
-                   family=sm.families.Binomial(), cov_struct=sm.cov_struct.Exchangeable()).fit()
+                   family=sm.families.Binomial(), cov_struct=sm.cov_struct.Independence()).fit()
     bounds = model.conf_int()
     out = pd.DataFrame({"odds_ratio": np.exp(model.params), "low": np.exp(bounds[0]), "high": np.exp(bounds[1]),
                         "p": model.pvalues}).drop(index="const")

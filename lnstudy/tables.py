@@ -242,12 +242,13 @@ def _plausible(table: pd.DataFrame) -> tuple[pd.DataFrame, int]:
 
 
 def associations(table: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame:
-    """Per variable: distribution by outcome, odds ratio from a univariable logistic GEE (intercept, exchangeable
-    correlation within patient), AUC with a patient-bootstrap interval, and odds ratios from two multivariable GEEs.
+    """Per variable: distribution by outcome, odds ratio from a univariable logistic GEE (intercept, patients as
+    clusters, independence working correlation, robust standard errors), AUC with a patient-bootstrap interval, and
+    odds ratios from two multivariable GEEs.
 
     Continuous variables are scaled to one standard deviation. Model 1 holds the individual predictors with a
-    univariable p below 0.05; model 2 holds the composite scores with a univariable p below 0.05 together with
-    etiology, AFP and prothrombin time. Distributions and AUCs use the values as recorded;
+    univariable p below 0.05; model 2 holds the composite scores together with etiology, AFP and prothrombin time.
+    Distributions and AUCs use the values as recorded;
     the regression models leave out the few values outside a plausible range, which would otherwise dominate them."""
     data, spec = _candidates(table)
     clean, removed = _plausible(table)
@@ -279,7 +280,7 @@ def associations(table: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame:
     models = {}
     significant = out.index[out["p_uni"] < 0.05]
     model_1 = [v for v in significant if v not in COMPOSITE + DUPLICATES and not v.startswith("Etiology")]
-    model_2 = [v for v in COMPOSITE if v in significant] + [v for v in MODEL_2_EXTRA if v in out.index]
+    model_2 = list(COMPOSITE) + [v for v in MODEL_2_EXTRA if v in out.index]
     for number, variables in ((1, model_1), (2, model_2)):
         fit = stats.gee_logistic(frame, "malignant", variables, "patient")
         for variable, result in fit.iterrows():
