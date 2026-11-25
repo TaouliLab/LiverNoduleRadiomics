@@ -218,6 +218,16 @@ def gee_logistic(table: pd.DataFrame, outcome: str, predictors: list, group: str
     return out
 
 
+def largest_vif(predictors: pd.DataFrame) -> float:
+    """Largest variance inflation factor among the predictors of a model (with an intercept): how far one of them is
+    explained by the others."""
+    import statsmodels.api as sm
+    from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+    design = sm.add_constant(predictors.astype(float)).to_numpy()
+    return float(max(variance_inflation_factor(design, column) for column in range(1, design.shape[1])))
+
+
 def missingness_by_outcome(table: pd.DataFrame, y) -> pd.DataFrame:
     """Share of missing values per variable in benign and malignant lesions, with Fisher's exact test."""
     y = np.asarray(y)

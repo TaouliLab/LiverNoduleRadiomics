@@ -222,7 +222,6 @@ AGE_SPLIT = 60                           # years; the split behind the age rows 
 AGE_GROUP = f"Age ≥ {AGE_SPLIT} years"
 COMPOSITE = ("LI-RADS 4 (vs LI-RADS 3)", "FIB-4", "MELD 3.0", "Child-Pugh score")
 DUPLICATES = ("Age, years", "INR", "Child-Pugh class B (vs A)", "Child-Pugh class C (vs A)")     # second codings of a variable in the model
-MODEL_2_EXTRA = ("AFP, ng/mL", "Prothrombin time, s") + tuple(f"Etiology: {name}" for name in ETIOLOGY[:-1])
 
 
 def _plausible(table: pd.DataFrame) -> tuple[pd.DataFrame, int]:
@@ -244,12 +243,14 @@ def _plausible(table: pd.DataFrame) -> tuple[pd.DataFrame, int]:
 def associations(table: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame:
     """Per variable: distribution by outcome, odds ratio from a univariable logistic GEE (intercept, patients as
     clusters, independence working correlation, robust standard errors), AUC with a patient-bootstrap interval, and
-    odds ratios from two multivariable GEEs.
+    the odds ratio from one multivariable GEE.
 
-    Continuous variables are scaled to one standard deviation. Model 1 holds the individual predictors with a
-    univariable p below 0.05; model 2 holds the composite scores together with etiology, AFP and prothrombin time.
-    Distributions and AUCs use the values as recorded;
-    the regression models leave out the few values outside a plausible range, which would otherwise dominate them."""
+    Continuous variables are scaled to one standard deviation. The multivariable model holds the variables with a
+    univariable p below 0.05. Etiology enters as one variable (each level against the last one) when one of its levels
+    is among them. The composite scores (`COMPOSITE`) are computed from other variables of the table and are not
+    entered, nor is a second coding of a variable that is (`DUPLICATES`). Distributions and AUCs use the values as
+    recorded; the regression models leave out the few values outside a plausible range, which would otherwise dominate
+    them."""
     data, spec = _candidates(table)
     clean, removed = _plausible(table)
     scaled, _ = _candidates(clean)
@@ -277,18 +278,19 @@ def associations(table: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame:
         rows.append(row)
     out = pd.DataFrame(rows).set_index("variable")
 
-    models = {}
     significant = out.index[out["p_uni"] < 0.05]
-    model_1 = [v for v in significant if v not in COMPOSITE + DUPLICATES and not v.startswith("Etiology")]
-    model_2 = list(COMPOSITE) + [v for v in MODEL_2_EXTRA if v in out.index]
-    for number, variables in ((1, model_1), (2, model_2)):
-        fit = stats.gee_logistic(frame, "malignant", variables, "patient")
-        for variable, result in fit.iterrows():
-            out.loc[variable, [f"or_m{number}", f"or_m{number}_low", f"or_m{number}_high", f"p_m{number}"]] = (
-                result["odds_ratio"], result["low"], result["high"], result["p"])
-        models[f"model_{number}"] = {"variables": variables, "lesions": fit.attrs["n"]}
+    entered = [v for v in significant if v not in COMPOSITE + DUPLICATES and not v.startswith("Etiology")]
+    if any(v.startswith("Etiology") for v in significant):
+        entered += [f"Etiology: {name}" for name in ETIOLOGY[:-1]]
+    fit = stats.gee_logistic(frame, "malignant", entered, "patient")
+    for variable, result in fit.iterrows():
+        out.loc[variable, ["or_multi", "or_multi_low", "or_multi_high", "p_multi"]] = (
+            result["odds_ratio"], result["low"], result["high"], result["p"])
+    used = frame[entered + ["malignant"]].dropna()
+    model = {"variables": entered, "lesions": fit.attrs["n"], "malignant": int(used["malignant"].sum()),
+             "largest_vif": round(stats.largest_vif(used[entered]), 2)}
     out = out.reset_index()[["section"] + [c for c in ["variable"] + list(out.columns) if c != "section"]]
-    out.attrs.update(models, implausible_values_not_in_models=removed)
+    out.attrs.update(model=model, implausible_values_not_in_models=removed)
     return out
 
 
