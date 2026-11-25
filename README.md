@@ -30,12 +30,12 @@ Python 3.10 or 3.11 is needed. Run these commands in the folder of the repositor
 
 ```bash
 conda create -n livernoduleclf python=3.11 -y && conda activate livernoduleclf
-pip install torch==2.8.0     # Linux with an NVIDIA graphics card: add  --index-url https://download.pytorch.org/whl/cu126
+pip install torch==2.8.0 torchvision==0.23.0    # Linux with an NVIDIA graphics card: add  --index-url https://download.pytorch.org/whl/cu126
 pip install --find-links wheels -c constraints.txt -e .
 livernoduleclf check
 ```
 
-On an Intel Mac, install `torch` without the version.
+On an Intel Mac, install `torch torchvision` without the versions.
 
 ### Graphics card
 

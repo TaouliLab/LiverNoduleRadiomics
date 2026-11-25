@@ -26,7 +26,8 @@ class Stopped(Exception):
 
 MIN_FREE_GPU_MB = 8000
 MARK = "[livernoduleclf]"                     # starts the line with which the model process reports that it is ready
-TORCH_FOR_GPU = "pip install --force-reinstall --no-deps torch==2.8.0 --index-url https://download.pytorch.org/whl/cu126"
+TORCH_FOR_GPU = ("pip install --force-reinstall --no-deps torch==2.8.0 torchvision==0.23.0 "
+                 "--index-url https://download.pytorch.org/whl/cu126")
 
 
 def graphics_cards() -> list[str]:

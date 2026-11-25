@@ -31,7 +31,7 @@ jobs:
           python-version: "3.11"
       - name: Install
         run: |
-          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
           pip install --find-links wheels -c constraints.txt -e ".[test]"
           livernoduleclf check
           playwright install chromium

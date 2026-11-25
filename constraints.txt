@@ -14,3 +14,13 @@ pandas==2.2.3
 dcm2niix==1.0.20261029
 pydicom==3.0.2
 nnunetv2==2.6.4
+
+# Liver segmentation. PyTorch is pinned so that installing another package cannot replace the build that was chosen
+# (for example the one with GPU support) by the newest one. It has no build of this version for Intel Macs.
+torch==2.8.0; sys_platform != "darwin" or platform_machine == "arm64"
+torchvision==0.23.0; sys_platform != "darwin" or platform_machine == "arm64"
+timm==1.0.22
+dynamic-network-architectures==0.4.4
+acvl-utils==0.2.7
+batchgenerators==0.25.6
+batchgeneratorsv2==0.3.8

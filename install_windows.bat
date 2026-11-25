@@ -6,7 +6,7 @@ setlocal EnableExtensions
 title LiverNoduleRadiomics: installation
 cd /d "%~dp0"
 set "ENV_NAME=livernoduleclf"
-set "TORCH=torch==2.8.0"
+set "TORCH=torch==2.8.0 torchvision==0.23.0"
 call "%~dp0scripts\find_conda.bat" || goto :failed
 
 echo.

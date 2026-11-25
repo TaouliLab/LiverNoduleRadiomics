@@ -2,6 +2,7 @@
 import os
 import sys
 import types
+from pathlib import Path
 
 from livernoduleclf import cli, io, liverseg
 
@@ -49,6 +50,14 @@ def test_model_process_reports_when_the_model_is_loaded(tmp_path, monkeypatch, c
     liverseg.main(["a.nii.gz", "b.nii.gz", "--out", str(tmp_path), "--device", "cpu", "--folds", "0"])
     assert capsys.readouterr().out.splitlines() == [f"{liverseg.MARK} model loaded"]
     assert seen == [("cpu", (0,)), ("a.nii.gz", "b.nii.gz")]
+
+
+def test_one_pytorch_version_everywhere():
+    """The installer, the advice of the app and the constraints name the same PyTorch, or one would undo the other."""
+    root = Path(__file__).resolve().parents[1]
+    pinned = [line.split(";")[0].strip() for line in (root / "constraints.txt").read_text().splitlines() if line.startswith("torch")]
+    assert len(pinned) == 2 and all(pin in liverseg.TORCH_FOR_GPU for pin in pinned)
+    assert f'set "TORCH={" ".join(pinned)}"' in (root / "install_windows.bat").read_text()
 
 
 def test_check_command(models_dir, capsys):
