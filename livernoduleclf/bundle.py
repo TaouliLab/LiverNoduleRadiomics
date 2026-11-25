@@ -19,6 +19,8 @@ from . import SEQUENCES, clinical
 
 FORMAT = 1
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+INPUT_KINDS = {"radiomic": "MRI radiomics", "clinical": "clinical variables", "semantic": "imaging findings"}
+CLASSIFIERS = {"logistic": "Logistic regression", "forest": "Random forest", "xgboost": "XGBoost"}
 
 
 @dataclass
@@ -62,6 +64,23 @@ class Bundle:
     @property
     def title(self) -> str:
         return self.manifest.get("title", self.name)
+
+    @property
+    def inputs(self) -> dict:
+        """Number of model inputs of each kind: radiomic features, clinical variables, imaging findings."""
+        kinds = [f["kind"] for f in self.manifest["features"]]
+        return {kind: kinds.count(kind) for kind in INPUT_KINDS if kind in kinds}
+
+    @property
+    def label(self) -> str:
+        """What the model takes, in words: "MRI radiomics, clinical variables and imaging findings"."""
+        names = [INPUT_KINDS[kind] for kind in self.inputs]
+        text = names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}" if names else self.title
+        return text[0].upper() + text[1:]
+
+    @property
+    def classifier(self) -> str:
+        return CLASSIFIERS.get(self.manifest.get("classifier", ""), "")
 
     @property
     def radiomic_features(self) -> dict:

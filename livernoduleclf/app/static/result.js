@@ -11,7 +11,9 @@ export async function showResult(root, app) {
   const result = await api.get("/case/result");
   const stamp = encodeURIComponent(result.created);     // a new prediction must not show the previous figures
   const figure = (name, alt) => h("img", {class: "figure", src: `${api.url(`/case/files/${name}`)}&v=${stamp}`, alt});
-  const thresholds = Object.entries(result.thresholds).map(([name, value]) => `${name.replace("_", "-")} ${percent(value)}`).join(", ");
+  // The two thresholds that separate the low, intermediate and high risk groups.
+  const thresholds = ["rule_out", "rule_in"].filter((name) => name in result.thresholds)
+    .map((name) => `${name.replace("_", "-")} ${percent(result.thresholds[name])}`).join(", ");
   const flagged = Object.entries(result.masks).filter(([, mask]) => mask.flags.length);
   const destination = h("input", {type: "text", id: "destination", placeholder: "/path/to/folder", spellcheck: "false", autocomplete: "off"});
   const chooser = h("div", {hidden: true});
@@ -46,8 +48,9 @@ export async function showResult(root, app) {
               h("div", {class: "probability", id: "probability"}, percent(result.probability))),
             h("div", {},
               h("div", {class: `risk ${result.risk_group}`, id: "risk-group"}, `${result.risk_group.charAt(0).toUpperCase()}${result.risk_group.slice(1)} risk group`),
-              thresholds && h("div", {class: "muted"}, `Model thresholds: ${thresholds}`))),
-          h("div", {class: "model-line"}, h("span", {class: "muted"}, "Model"), h("span", {}, result.model.title),
+              thresholds && h("div", {class: "muted"}, `Risk group thresholds: ${thresholds}`))),
+          h("div", {class: "model-line"}, h("span", {class: "muted"}, "Model"),
+            h("span", {}, result.model.classifier ? `${result.model.label} · ${result.model.classifier}` : result.model.label),
             /provisional/i.test(result.model.status) && h("span", {class: "badge provisional"}, "Provisional model: for software testing only"))),
         h("section", {class: "panel light"}, figure("probability.png", "Probability bar")),
         h("section", {class: "panel light"}, figure("waterfall.png", "Contribution of each input to the prediction"))),

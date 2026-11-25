@@ -109,7 +109,7 @@ def save(folder, bundle: Bundle, tabular: dict, prediction: Prediction, processi
     fall = plots.waterfall(prediction)
     bar.savefig(paths["probability"], dpi=200)
     fall.savefig(paths["waterfall"], dpi=200)
-    plots.report(paths["report"], bundle.title, result, bar, fall)
+    plots.report(paths["report"], f"{bundle.label} ({bundle.classifier})" if bundle.classifier else bundle.label, result, bar, fall)
     plt.close(bar)
     plt.close(fall)
     return {name: str(path) for name, path in paths.items()}

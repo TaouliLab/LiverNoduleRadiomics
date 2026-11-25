@@ -1,0 +1,823 @@
+{
+ "format": 1,
+ "name": "dynamic_wo_hbp_clinical_semantic_xgboost",
+ "title": "Pre + AP + PVP + TP radiomics + Clinical + Semantic",
+ "status": "released",
+ "description": "T1W Dynamic + Clinical + Semantic (xgboost), fitted on the development set of the study.",
+ "created": "2026-11-23",
+ "features": [
+  {
+   "name": "aphe_exponential_glrlm_RunLengthNonUniformity",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "exponential_glrlm_RunLengthNonUniformity"
+  },
+  {
+   "name": "aphe_exponential_ngtdm_Coarseness",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "exponential_ngtdm_Coarseness"
+  },
+  {
+   "name": "aphe_lbp-3D-m2_firstorder_90Percentile",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "lbp-3D-m2_firstorder_90Percentile"
+  },
+  {
+   "name": "aphe_original_glszm_GrayLevelNonUniformity",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "original_glszm_GrayLevelNonUniformity"
+  },
+  {
+   "name": "aphe_wavelet-HLH_gldm_LargeDependenceHighGrayLevelEmphasis",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "wavelet-HLH_gldm_LargeDependenceHighGrayLevelEmphasis"
+  },
+  {
+   "name": "aphe_wavelet-HLH_glrlm_LongRunHighGrayLevelEmphasis",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "wavelet-HLH_glrlm_LongRunHighGrayLevelEmphasis"
+  },
+  {
+   "name": "aphe_wavelet-HLH_glrlm_ShortRunHighGrayLevelEmphasis",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "wavelet-HLH_glrlm_ShortRunHighGrayLevelEmphasis"
+  },
+  {
+   "name": "aphe_wavelet-HLL_glcm_ClusterShade",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "wavelet-HLL_glcm_ClusterShade"
+  },
+  {
+   "name": "aphe_wavelet-LHH_glcm_Autocorrelation",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "wavelet-LHH_glcm_Autocorrelation"
+  },
+  {
+   "name": "aphe_wavelet-LHH_gldm_LargeDependenceHighGrayLevelEmphasis",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "wavelet-LHH_gldm_LargeDependenceHighGrayLevelEmphasis"
+  },
+  {
+   "name": "aphe_wavelet-LHH_glrlm_LongRunHighGrayLevelEmphasis",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "wavelet-LHH_glrlm_LongRunHighGrayLevelEmphasis"
+  },
+  {
+   "name": "aphe_wavelet-LHL_glcm_ClusterShade",
+   "kind": "radiomic",
+   "sequence": "aphe",
+   "feature": "wavelet-LHL_glcm_ClusterShade"
+  },
+  {
+   "name": "pre_exponential_ngtdm_Busyness",
+   "kind": "radiomic",
+   "sequence": "pre",
+   "feature": "exponential_ngtdm_Busyness"
+  },
+  {
+   "name": "pvp_wavelet-LHH_gldm_DependenceEntropy",
+   "kind": "radiomic",
+   "sequence": "pvp",
+   "feature": "wavelet-LHH_gldm_DependenceEntropy"
+  },
+  {
+   "name": "tp_exponential_firstorder_90Percentile",
+   "kind": "radiomic",
+   "sequence": "tp",
+   "feature": "exponential_firstorder_90Percentile"
+  },
+  {
+   "name": "tp_exponential_ngtdm_Busyness",
+   "kind": "radiomic",
+   "sequence": "tp",
+   "feature": "exponential_ngtdm_Busyness"
+  },
+  {
+   "name": "tp_lbp-3D-m1_firstorder_Median",
+   "kind": "radiomic",
+   "sequence": "tp",
+   "feature": "lbp-3D-m1_firstorder_Median"
+  },
+  {
+   "name": "tp_log-sigma-2-5-mm-3D_firstorder_90Percentile",
+   "kind": "radiomic",
+   "sequence": "tp",
+   "feature": "log-sigma-2-5-mm-3D_firstorder_90Percentile"
+  },
+  {
+   "name": "tp_log-sigma-2-5-mm-3D_firstorder_Median",
+   "kind": "radiomic",
+   "sequence": "tp",
+   "feature": "log-sigma-2-5-mm-3D_firstorder_Median"
+  },
+  {
+   "name": "tp_wavelet-HLL_firstorder_Median",
+   "kind": "radiomic",
+   "sequence": "tp",
+   "feature": "wavelet-HLL_firstorder_Median"
+  },
+  {
+   "name": "age",
+   "kind": "clinical"
+  },
+  {
+   "name": "fib4",
+   "kind": "clinical"
+  },
+  {
+   "name": "hbp_hypointensity",
+   "kind": "semantic"
+  },
+  {
+   "name": "history_of_hcc",
+   "kind": "clinical"
+  },
+  {
+   "name": "lirads",
+   "kind": "semantic"
+  },
+  {
+   "name": "meld",
+   "kind": "clinical"
+  },
+  {
+   "name": "prothrombin_time",
+   "kind": "clinical"
+  }
+ ],
+ "impute": {
+  "method": "chained",
+  "fill": [
+   354.97055422642245,
+   0.004255895776781886,
+   14.602919998402047,
+   4.708222811671088,
+   7096.216057178622,
+   21.99408418614245,
+   1.2154422530272249,
+   0.023541625108447102,
+   2.33158938291792,
+   8405.656045463957,
+   24.0765319325085,
+   0.07388783053812753,
+   23.639078699866776,
+   7.031791838468132,
+   89.65908399064995,
+   14.129747077661714,
+   10.830140129008546,
+   9.247450733184815,
+   -1.2813886404037476,
+   0.03730019387393116,
+   62.275726788432266,
+   4.620622893200466,
+   1.0,
+   0.0,
+   0.0,
+   9.818444517519456,
+   14.5
+  ],
+  "steps": [
+   {
+    "feature": 20,
+    "predictors": [
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.08313269540589631,
+     1.384313063383067,
+     3.242124641436266,
+     1.5861297669093055,
+     -0.28644035181655947,
+     -0.152745494176326
+    ],
+    "intercept": 63.91003222428816,
+    "min": 18.0,
+    "max": 87.0
+   },
+   {
+    "feature": 22,
+    "predictors": [
+     20,
+     21,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.002127345354681808,
+     -0.0023145920354210618,
+     0.14001556077274163,
+     0.40684844214920174,
+     -0.009179472680993395,
+     -0.0020148924380857603
+    ],
+    "intercept": 0.4551274977426591,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 23,
+    "predictors": [
+     20,
+     21,
+     22,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.005791760783128638,
+     -0.0012002375974383159,
+     0.0015187010321201784,
+     0.00031908357512796013,
+     0.0007691547615672869,
+     0.005498607617407546
+    ],
+    "intercept": -0.24764664741646886,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 24,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.0032452987639220742,
+     0.005827226030925225,
+     0.4470692071548766,
+     -0.03845645834223843,
+     0.00545204892928621,
+     0.002933756650941124
+    ],
+    "intercept": -0.17220414563435998,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 21,
+    "predictors": [
+     20,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.01148436423882025,
+     -0.009745270246408932,
+     -0.029994786179753038,
+     0.05903233100693246,
+     0.2876270932795254,
+     0.12213158644055101
+    ],
+    "intercept": -0.07345774300207442,
+    "min": 0.5419050872640824,
+    "max": 57.20211463227104
+   },
+   {
+    "feature": 25,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     26
+    ],
+    "coefficients": [
+     -0.05101799897177658,
+     0.3082728242086739,
+     -0.09586150959912942,
+     0.017507057537924826,
+     0.02190148006786978,
+     0.044746580357106595
+    ],
+    "intercept": 12.058544263617462,
+    "min": 6.0,
+    "max": 57.442852833288455
+   },
+   {
+    "feature": 26,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ],
+    "coefficients": [
+     -0.03464859711112854,
+     0.1731841046837958,
+     -0.000484957930253176,
+     0.0396053701275206,
+     0.014422281479813056,
+     0.06860326385942969
+    ],
+    "intercept": 15.391487643310796,
+    "min": 0.9,
+    "max": 125.4
+   },
+   {
+    "feature": 20,
+    "predictors": [
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.08932924012479476,
+     1.3618523474531687,
+     3.238062474830793,
+     1.5850949340760405,
+     -0.301175002833925,
+     -0.15811742342496687
+    ],
+    "intercept": 64.15442974880386,
+    "min": 18.0,
+    "max": 87.0
+   },
+   {
+    "feature": 22,
+    "predictors": [
+     20,
+     21,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.0020834797449283803,
+     -0.0022890670941404186,
+     0.1399991997316438,
+     0.40669368854655713,
+     -0.009431280214832216,
+     -0.0020846931435186617
+    ],
+    "intercept": 0.4621981148730876,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 23,
+    "predictors": [
+     20,
+     21,
+     22,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.005790709643125433,
+     -0.0012136761895253454,
+     0.0015043514847390622,
+     0.0003180659628092685,
+     0.0007096487062652843,
+     0.00542458435444508
+    ],
+    "intercept": -0.24581476862290474,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 24,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.0032594740678343745,
+     0.0058091900406490905,
+     0.4473192452697011,
+     -0.03830172414691301,
+     0.005382091337000764,
+     0.002955789969118749
+    ],
+    "intercept": -0.17313470871557118,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 21,
+    "predictors": [
+     20,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.011485851954215857,
+     -0.009875713649468033,
+     -0.029770934137846653,
+     0.0591165950243599,
+     0.28756296163888634,
+     0.12242771228306933
+    ],
+    "intercept": -0.07935954230398323,
+    "min": 0.5419050872640824,
+    "max": 57.20211463227104
+   },
+   {
+    "feature": 25,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     26
+    ],
+    "coefficients": [
+     -0.05101799897177658,
+     0.3082728242086739,
+     -0.09586150959912942,
+     0.017507057537924826,
+     0.02190148006786978,
+     0.044746580357106595
+    ],
+    "intercept": 12.058544263617462,
+    "min": 6.0,
+    "max": 57.442852833288455
+   },
+   {
+    "feature": 26,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ],
+    "coefficients": [
+     -0.03464859711112854,
+     0.1731841046837958,
+     -0.000484957930253176,
+     0.0396053701275206,
+     0.014422281479813056,
+     0.06860326385942969
+    ],
+    "intercept": 15.391487643310796,
+    "min": 0.9,
+    "max": 125.4
+   },
+   {
+    "feature": 20,
+    "predictors": [
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.08429604908812796,
+     1.3588061875092226,
+     3.236540270500561,
+     1.5876130479477315,
+     -0.3014357217041818,
+     -0.15793050608469683
+    ],
+    "intercept": 64.18533105110087,
+    "min": 18.0,
+    "max": 87.0
+   },
+   {
+    "feature": 22,
+    "predictors": [
+     20,
+     21,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.002076404161699788,
+     -0.002385602050303453,
+     0.1399576705458215,
+     0.40671692694155887,
+     -0.009433862337773768,
+     -0.0020812244302009513
+    ],
+    "intercept": 0.4632507241111904,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 23,
+    "predictors": [
+     20,
+     21,
+     22,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.005790687225319995,
+     -0.0012308769911587901,
+     0.0015048957381867617,
+     0.00031841616565093695,
+     0.0007040451727090915,
+     0.005424855228410015
+    ],
+    "intercept": -0.24565743216530117,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 24,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.003267018504781784,
+     0.005790278410280744,
+     0.4474401416990518,
+     -0.038286446207641926,
+     0.005384103278894023,
+     0.002956344021526052
+    ],
+    "intercept": -0.17372534577991988,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 21,
+    "predictors": [
+     20,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.011488798610124492,
+     -0.009872682739418357,
+     -0.029753218222821117,
+     0.0591185607399259,
+     0.28758051953521435,
+     0.12242657590104232
+    ],
+    "intercept": -0.0797073165516533,
+    "min": 0.5419050872640824,
+    "max": 57.20211463227104
+   },
+   {
+    "feature": 25,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     26
+    ],
+    "coefficients": [
+     -0.05101799897177658,
+     0.3082728242086739,
+     -0.09586150959912942,
+     0.017507057537924826,
+     0.02190148006786978,
+     0.044746580357106595
+    ],
+    "intercept": 12.058544263617462,
+    "min": 6.0,
+    "max": 57.442852833288455
+   },
+   {
+    "feature": 26,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ],
+    "coefficients": [
+     -0.03464859711112854,
+     0.1731841046837958,
+     -0.000484957930253176,
+     0.0396053701275206,
+     0.014422281479813056,
+     0.06860326385942969
+    ],
+    "intercept": 15.391487643310796,
+    "min": 0.9,
+    "max": 125.4
+   },
+   {
+    "feature": 20,
+    "predictors": [
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.0836142551784875,
+     1.3583996659270152,
+     3.236367714333336,
+     1.587947415384313,
+     -0.3014602128959882,
+     -0.15790561404195297
+    ],
+    "intercept": 64.18941217670026,
+    "min": 18.0,
+    "max": 87.0
+   },
+   {
+    "feature": 22,
+    "predictors": [
+     20,
+     21,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.0020754522370599344,
+     -0.0023977988766666447,
+     0.1399533853200046,
+     0.40671955037384355,
+     -0.00943431712881445,
+     -0.002080791345637301
+    ],
+    "intercept": 0.4633894944442746,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 23,
+    "predictors": [
+     20,
+     21,
+     22,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.00579070392199743,
+     -0.0012330307102675505,
+     0.0015049808681181435,
+     0.00031846053037552595,
+     0.000703681541574436,
+     0.005424907526901924
+    ],
+    "intercept": -0.2456430520339462,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 24,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.003268014761502512,
+     0.005787781707943542,
+     0.44745552598360694,
+     -0.0382851983427804,
+     0.00538411390680943,
+     0.00295642638167227
+    ],
+    "intercept": -0.173799717334086,
+    "min": 0.0,
+    "max": 1.0
+   },
+   {
+    "feature": 21,
+    "predictors": [
+     20,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "coefficients": [
+     0.011488807646254174,
+     -0.009872673442344795,
+     -0.029753163799183815,
+     0.059118566729098904,
+     0.28758057325964864,
+     0.12242657241537737
+    ],
+    "intercept": -0.07970838160803861,
+    "min": 0.5419050872640824,
+    "max": 57.20211463227104
+   },
+   {
+    "feature": 25,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     26
+    ],
+    "coefficients": [
+     -0.05101799897177658,
+     0.3082728242086739,
+     -0.09586150959912942,
+     0.017507057537924826,
+     0.02190148006786978,
+     0.044746580357106595
+    ],
+    "intercept": 12.058544263617462,
+    "min": 6.0,
+    "max": 57.442852833288455
+   },
+   {
+    "feature": 26,
+    "predictors": [
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ],
+    "coefficients": [
+     -0.03464859711112854,
+     0.1731841046837958,
+     -0.000484957930253176,
+     0.0396053701275206,
+     0.014422281479813056,
+     0.06860326385942969
+    ],
+    "intercept": 15.391487643310796,
+    "min": 0.9,
+    "max": 125.4
+   }
+  ]
+ },
+ "scale": null,
+ "calibration": {
+  "slope": 1.0,
+  "intercept": 0.0
+ },
+ "thresholds": {
+  "rule_out": 0.19685110151767732,
+  "youden": 0.4095568090677261,
+  "rule_in": 0.6824995756149292
+ },
+ "training": {
+  "lesions": 365,
+  "malignant": 161
+ },
+ "classifier": "xgboost"
+}

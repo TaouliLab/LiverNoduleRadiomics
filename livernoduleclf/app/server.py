@@ -21,7 +21,7 @@ from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 from .. import SEQUENCES, __version__, clinical, dicom, liverseg, pipeline
-from ..bundle import MODELS_DIR, Bundle, available
+from ..bundle import CLASSIFIERS, MODELS_DIR, Bundle, available
 from . import limit_threads
 from .case import STATE, STEPS, CaseFolder, encoded
 from .jobs import Cancelled, Job, Runner, describe
@@ -89,10 +89,13 @@ class Session:
                 log.warning("skipping unreadable model bundle %s", name)
                 continue
             status = str(model.manifest.get("status", ""))
-            listed.append({"name": name, "title": model.title, "description": model.manifest.get("description", ""),
-                           "status": status, "provisional": "provisional" in status.lower(),
+            listed.append({"name": name, "title": model.title, "label": model.label, "classifier": model.classifier,
+                           "inputs": model.inputs, "status": status, "provisional": "provisional" in status.lower(),
                            "sequences": model.sequences, "form": model.form()})
-        return listed
+        # Models that read images first, then those with more kinds of input; classifiers of one input set stay together.
+        return sorted(listed, key=lambda entry: (not entry["sequences"], -len(entry["inputs"]), entry["label"],
+                                                 list(CLASSIFIERS.values()).index(entry["classifier"])
+                                                 if entry["classifier"] in CLASSIFIERS.values() else 99))
 
     # --- the open case ------------------------------------------------------------------------------------
     def current(self) -> CaseFolder:
@@ -252,8 +255,10 @@ class Session:
             if column in stored["imputed"] or value is None or math.isnan(value):
                 label = clinical.BY_NAME[column.split("=")[0]].label
                 not_provided[label] = "estimated" if column in stored["imputed"] else "missing"
+        model = self.bundle(case.state["model"])
         return {"probability": stored["probability"], "risk_group": stored["risk_group"],
-                "thresholds": stored["thresholds"] or {}, "model": stored["model"], "created": stored["created"],
+                "thresholds": stored["thresholds"] or {}, "created": stored["created"],
+                "model": {**stored["model"], "label": model.label, "classifier": model.classifier},
                 "not_provided": [{"label": label, "handling": handling} for label, handling in not_provided.items()],
                 "masks": {s: {"origin": m["origin"], "flags": m.get("flags", [])} for s, m in stored["masks"].items()},
                 "folder": str(case.folder)}

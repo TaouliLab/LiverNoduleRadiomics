@@ -2,7 +2,7 @@
  "format": 1,
  "name": "dynamic_wo_hbp_clinical_semantic_logistic",
  "title": "Pre + AP + PVP + TP radiomics + Clinical + Semantic",
- "status": "candidate",
+ "status": "released",
  "description": "T1W Dynamic + Clinical + Semantic (logistic), fitted on the development set of the study.",
  "created": "2026-11-23",
  "features": [

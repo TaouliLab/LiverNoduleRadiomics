@@ -18,10 +18,12 @@ UP, DOWN = "#e0453a", "#3b7dd8"   # pushes towards malignant / towards benign
 
 
 def probability_bar(probability: float, thresholds: dict | None = None, width: float = 8.0):
-    """Horizontal green-to-red bar with a pointer at the predicted probability."""
+    """Horizontal green-to-red bar with a pointer at the predicted probability, and the two thresholds that separate
+    the low, intermediate and high risk groups."""
     fig, ax = plt.subplots(figsize=(width, 1.5))
     ax.imshow(np.linspace(0, 1, 512)[None, :], aspect="auto", cmap=RISK_COLORS, extent=(0, 1, 0, 1))
-    for name, value in (thresholds or {}).items():
+    thresholds = {name: value for name, value in (thresholds or {}).items() if name in ("rule_out", "rule_in")}
+    for name, value in thresholds.items():
         ax.plot([value, value], [0, 1], color="white", lw=1.2, ls=(0, (3, 2)))
         ax.text(value, -0.12, name.replace("_", "-"), ha="center", va="top", fontsize=8, color="#444444")
     ax.plot([probability], [1.08], marker="v", markersize=14, color="#111111", clip_on=False)

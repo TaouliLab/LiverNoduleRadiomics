@@ -67,6 +67,10 @@ def test_models(client):
     assert set(models) == {"imaging", "tabular"}
     assert models["imaging"]["sequences"] == ["pre", "aphe"] and models["imaging"]["provisional"]
     assert models["tabular"]["sequences"] == [] and not models["tabular"]["provisional"]
+    assert list(models) == ["imaging", "tabular"]                    # models that read images are listed first
+    assert models["imaging"]["label"] == "MRI radiomics, clinical variables and imaging findings"
+    assert models["tabular"]["label"] == "Clinical variables and imaging findings"
+    assert models["tabular"]["inputs"] == {"clinical": 3, "semantic": 1}
     fields = {field["name"]: field for field in models["imaging"]["form"]}
     assert fields["fib4"]["derived_from"] == ["age", "ast", "alt", "platelets"] and fields["ast"]["needed_for"] == "FIB-4"
     assert client.get("/api/session").json()["sequences"]["hbp"] == "T1W hepatobiliary phase"

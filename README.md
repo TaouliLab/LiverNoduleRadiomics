@@ -23,7 +23,8 @@ pip install -c constraints.txt -e .
 ```
 
 `constraints.txt` pins the versions the models were developed with; feature values depend on them.
-A GPU is optional. Without one, liver segmentation uses a single ensemble member and takes several minutes per sequence.
+A GPU is optional. With one, a case is processed in one to two minutes. Without one, liver segmentation uses a single
+ensemble member and takes several minutes per sequence.
 
 ## Use the app
 
@@ -31,15 +32,75 @@ A GPU is optional. Without one, liver segmentation uses a single ensemble member
 livernoduleclf app
 ```
 
-A browser tab opens on your own machine. The steps are:
+A browser tab opens on your own machine. The pictures below follow one example case through the six steps; the numbers
+in the text are the markers on each picture. The clinical values in the pictures are illustrative.
 
-1. **Case**: choose a model and a study folder. DICOM files are found recursively; a folder of NIfTI or NRRD volumes also works.
-2. **Sequences**: confirm which series is which sequence. A suggestion is filled in from the series descriptions and timing.
-3. **Segment**: draw the lesion in 3D on one sequence (brush, eraser, freehand; adjustable overlay opacity).
-4. **Process**: the liver is segmented with [LiverSegMRI](https://github.com/TaouliLab/LiverSegMRI), the lesion is
-   transferred to the other sequences, and you review the transferred contours and any warnings.
-5. **Inputs**: enter clinical values and imaging findings. Any field may be left empty.
-6. **Result**: predicted probability on a green-to-red bar, a waterfall of what moved the prediction, and a saved report.
+### 1. Choose the model and the study
+
+![Choosing the model and the study folder](docs/app-1-model.png)
+
+1. What the prediction is based on. The first choice reads images; the other two need clinical values and imaging
+   findings only.
+2. The classifier: logistic regression, random forest or XGBoost.
+3. The folder of one MRI exam. DICOM files are found in sub-folders too; a folder of NIfTI or NRRD volumes also works.
+4. **Scan folder** lists the image volumes in it.
+
+### 2. Confirm the sequences
+
+![Assigning volumes to sequences](docs/app-2-sequences.png)
+
+1. The sequence you will draw the lesion on. Pick the one where it is seen best.
+2. One slot for each sequence the model needs, pre-filled from the series names and the acquisition order.
+3. Every volume found in the folder. Change a slot with its list, or drag a volume onto it.
+4. Liver segmentation starts in the background when you continue.
+
+### 3. Draw the lesion
+
+![Drawing the lesion](docs/app-3-draw.png)
+
+1. Brush, eraser and freehand outline, with the brush size, undo and redo. The keys are listed at the bottom left.
+2. The lesion, drawn slice by slice on one sequence. The other sequences scroll with it, and the cross marks the same
+   position in each.
+3. **Draw here** moves the drawing to another sequence.
+4. Volume and slices of the mask.
+5. The mask is saved when you continue.
+
+### 4. Review the lesion on every sequence
+
+![Reviewing the transferred contours](docs/app-4-review.png)
+
+1. How the mask of each sequence was obtained, with a warning when a transfer looks unreliable.
+2. The liver is segmented with [LiverSegMRI](https://github.com/TaouliLab/LiverSegMRI) and the lesion is moved from
+   the sequence it was drawn on to the others. Scroll through it to check the contours.
+3. The liver outline can be shown or hidden.
+4. If a contour is misplaced, go back and redraw; otherwise continue.
+
+### 5. Enter clinical values and imaging findings
+
+![Entering the inputs](docs/app-5-inputs.png)
+
+1. Only the inputs of the chosen model are asked for. Any field may be left empty.
+2. A score such as FIB-4 or MELD 3.0 is computed from its inputs, or you can type the score itself.
+3. Imaging findings from the report.
+4. **Calculate risk** runs the model.
+
+### 6. Read the result
+
+![The result](docs/app-6-result.png)
+
+1. The predicted probability of malignancy and its risk group.
+2. Where the probability lies between the thresholds of the low and the high risk group.
+3. How much each input moved the prediction away from the average case; the radiomic features are shown as one bar.
+4. Inputs that were left empty and warnings from the lesion transfer.
+5. A one-page PDF report, the result files and the masks can be saved to a folder of your choice.
+
+### Models without images
+
+![Inputs of a model without images](docs/app-7-no-images.png)
+
+1. The three image steps are skipped.
+2. Enter the values.
+3. **Calculate risk** gives the same kind of result page.
 
 Useful options: `--models-dir DIR`, `--work-dir DIR`, `--device cuda|cpu`, `--threads N`, `--port N`, `--no-browser`.
 On a shared machine the app listens on 127.0.0.1 only and the address contains a private token.
@@ -73,12 +134,14 @@ A model is a folder under `models/` with a `manifest.json` (inputs, preprocessin
 `model.json` (the trees of a random forest or an XGBoost model; logistic regression needs none). Models contain
 parameters only, no patient data.
 
-The repository ships one model, `dynamic_wo_hbp_clinical_semantic_logistic`: a logistic regression on the 27 inputs
-of the primary model of the study (20 radiomic features from the pre-contrast, arterial, portal venous and
-transitional phases, and 7 clinical variables and imaging findings). The primary model of the study uses TabPFN on
-the same inputs. A fitted TabPFN model holds the lesions it was fitted on, so it cannot be shared as parameters; the
-logistic regression had the highest cross-validated AUC of the classifiers that can. The study code refits either
-one from the data (see below).
+The repository ships nine models: three sets of inputs, each as a logistic regression, a random forest and an
+XGBoost model. You choose the inputs and the classifier in the app, or by name on the command line.
+
+| Inputs | Needs images | Model names |
+|---|---|---|
+| MRI radiomics (20 features from the pre-contrast, arterial, portal venous and transitional phases), 5 clinical variables and 2 imaging findings | yes | `dynamic_wo_hbp_clinical_semantic_logistic`, `..._forest`, `..._xgboost` |
+| 9 clinical variables and 3 imaging findings | no | `clinical_semantic_logistic`, `..._forest`, `..._xgboost` |
+| 9 clinical variables | no | `clinical_only_logistic`, `..._forest`, `..._xgboost` |
 
 ## Reproduce the study
 
@@ -114,9 +177,8 @@ its lists to `modeling/selection/`; every later step uses the packaged lists. Fo
 takes many GPU hours per model. Because every development lesion takes part in the selection, the cross-validated
 results of the models built on the lists are optimistic.
 
-The primary model is the one named in `modeling/protocol_frozen.json`. Bundles are written for the logistic
-regression, random forest and XGBoost models; a fitted TabPFN or k-nearest-neighbour model holds training rows and
-is not exported.
+The primary model is the one named in `modeling/protocol_frozen.json`. `final` writes model bundles for the logistic
+regression, random forest and XGBoost models.
 
 Rules built into the study code:
 

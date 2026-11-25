@@ -96,8 +96,9 @@ def run_models(args) -> None:
         print(f"No model bundles in {args.models_dir}")
     for name in names:
         model = _bundle(name, args.models_dir)
-        status = model.manifest.get("status", "")
-        print(f"{name}{f' [{status}]' if status else ''}\n  {model.title}\n  sequences: {', '.join(model.sequences) or 'none'}")
+        provisional = " [provisional]" if "provisional" in str(model.manifest.get("status", "")).lower() else ""
+        print(f"{name}{provisional}\n  {model.label}{f' ({model.classifier})' if model.classifier else ''}\n"
+              f"  sequences: {', '.join(model.sequences) or 'none (no images needed)'}")
 
 
 def main(argv=None) -> None:

@@ -87,7 +87,7 @@ def inner_folds(data: Data, train: np.ndarray, seed: int):
 # --- preprocessing and classifiers ------------------------------------------------------------------------------
 CLASSIFIERS = ("logistic", "knn", "forest", "xgboost", "tabpfn")     # simplest first; ties go to the simpler one
 TRIALS = {"logistic": 12, "knn": 12, "forest": 12, "xgboost": 25}    # tuning trials; TabPFN is used as it comes
-EXPORTABLE = ("logistic", "forest", "xgboost")      # models that are parameters only; KNN and TabPFN hold training rows
+EXPORTABLE = ("logistic", "forest", "xgboost")      # classifiers written as model bundles
 
 
 class Imputer:
@@ -411,9 +411,9 @@ def thresholds_from(y: np.ndarray, p: np.ndarray, rule_out_sensitivity=0.95, rul
 
 
 def export_bundles(exp: Experiment) -> None:
-    """Release-format bundles of the feature sets of the primary model and its comparators, one for each exportable
-    classifier (a fitted TabPFN or k-nearest-neighbour model holds training rows and is not exported), with
-    thresholds from the development out-of-fold predictions of the same model. No patient-level data is stored."""
+    """Release-format bundles of the feature sets of the primary model and its comparators, one for each classifier of
+    `EXPORTABLE`, with thresholds from the development out-of-fold predictions of the same model. No patient-level
+    data is stored."""
     protocol = json.loads((exp.root / "modeling" / "protocol_frozen.json").read_text())
     sets, labels = feature_sets()
     oof = pd.read_parquet(exp.root / "modeling" / "nested_cv" / "predictions.parquet")

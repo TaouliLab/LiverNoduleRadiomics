@@ -11,8 +11,8 @@ from synthetic import blob_image, write_dicom_series
 def test_models(models_dir, capsys):
     cli.main(["models", "--models-dir", str(models_dir)])
     printed = capsys.readouterr().out
-    assert "imaging [provisional]" in printed and "sequences: pre, aphe" in printed
-    assert "tabular [released]" in printed and "sequences: none" in printed
+    assert "imaging [provisional]\n  MRI radiomics" in printed and "sequences: pre, aphe" in printed
+    assert "tabular\n  Clinical variables and imaging findings" in printed and "sequences: none (no images needed)" in printed
 
 
 def test_predict_without_images(models_dir, tmp_path, capsys):

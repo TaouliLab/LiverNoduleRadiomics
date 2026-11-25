@@ -96,7 +96,8 @@ function renderHeader() {
       h("span", {class: "step-number"}, state === "done" ? "✓" : String(index + 1)), h("span", {class: "step-label"}, label));
   }));
   document.getElementById("model-chip").replaceChildren(...(model ? [
-    h("span", {class: "model-name"}, model.title),
+    h("span", {class: "model-name", title: model.label}, model.label),
+    model.classifier && h("span", {class: "chip"}, model.classifier),
     model.provisional ? h("span", {class: "badge provisional"}, "Provisional model") : "",
   ] : []));
 }
