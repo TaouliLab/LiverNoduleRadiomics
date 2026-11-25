@@ -12,14 +12,21 @@ statistics, tables and figures; see "Reproduce the study").
 
 ## Install
 
-Python 3.10 or 3.11 and a C compiler are needed (PyRadiomics has no ready-made build for these Python versions).
+Python 3.10 or 3.11 is needed. Run these commands in the folder of the repository:
 
 ```bash
 conda create -n livernoduleclf python=3.11 -y && conda activate livernoduleclf
-pip install "numpy<2" "setuptools<75" wheel cython versioneer
-pip install --no-build-isolation "pyradiomics @ git+https://github.com/AIM-Harvard/pyradiomics.git@v3.1.0"
 pip install torch            # choose the build for your system at https://pytorch.org
-pip install -c constraints.txt -e .
+pip install --find-links wheels -c constraints.txt -e .
+```
+
+PyRadiomics publishes no ready-made package for these Python versions. `wheels/` therefore holds PyRadiomics 3.1.0 built
+from its official source for Windows, macOS and Linux (x86-64), so that no compiler is needed. On another platform, build
+it first, which needs a C compiler:
+
+```bash
+pip install "numpy<2" "setuptools<75" wheel versioneer
+pip install --no-build-isolation "pyradiomics @ git+https://github.com/AIM-Harvard/pyradiomics.git@v3.1.0"
 ```
 
 `constraints.txt` pins the versions the models were developed with; feature values depend on them.

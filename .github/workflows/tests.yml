@@ -1,0 +1,29 @@
+name: Tests
+
+# Installs the tool as the README describes and runs the tests, on Windows and Linux.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  install-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        shell: bash
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --find-links wheels -c constraints.txt -e ".[test]"
+          playwright install chromium
+      - name: Test
+        shell: bash
+        run: pytest tests -q

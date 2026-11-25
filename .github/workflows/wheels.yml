@@ -1,0 +1,64 @@
+name: PyRadiomics wheels
+
+# PyRadiomics publishes no ready-made build for Python 3.10 and later, so installing it needs a C compiler. This workflow
+# builds release 3.1.0 from its official source for the platforms of the tool. The wheels are kept in wheels/, and
+# `pip install --find-links wheels ...` (see the README) then needs no compiler.
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/wheels.yml"]
+
+env:
+  COMMIT: 6a761c4eb01905cfcb1139b0b158547c55edd4df      # tag v3.1.0 of AIM-Harvard/pyradiomics
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-14, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Source of release 3.1.0
+        shell: python
+        run: |
+          import io, os, tarfile, urllib.request
+          from pathlib import Path
+
+          commit = os.environ["COMMIT"]
+          data = urllib.request.urlopen(f"https://github.com/AIM-Harvard/pyradiomics/archive/{commit}.tar.gz").read()
+          with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+              archive.extractall(".", filter="data")
+          Path(f"pyradiomics-{commit}").rename("pyradiomics")
+          # The tagged source still carries the version label of an earlier pre-release, and its version file is only
+          # filled in from a git checkout. Both are set to what the official 3.1.0 packages on PyPI report.
+          project = Path("pyradiomics/pyproject.toml")
+          text = project.read_text()
+          assert text.count('version = "3.0.1a1"') == 1
+          project.write_text(text.replace('version = "3.0.1a1"', 'version = "3.1.0"'))
+          Path("pyradiomics/radiomics/_version.py").write_text(
+              "import json\n\nversion_json = '''\n{\n \"date\": \"2023-05-17T13:14:05+0200\",\n \"dirty\": false,\n"
+              f" \"error\": null,\n \"full-revisionid\": \"{commit}\",\n \"version\": \"v3.1.0\"\n}}\n'''  # END VERSION_JSON\n\n\n"
+              "def get_versions():\n    return json.loads(version_json)\n")
+      - name: Build and test the wheels
+        shell: bash
+        run: |
+          python -m pip install "cibuildwheel>=2.23,<3"
+          python -m cibuildwheel pyradiomics --output-dir wheelhouse
+        env:
+          CIBW_BUILD: "cp310-* cp311-*"
+          CIBW_SKIP: "*-musllinux_* *-win32 *_i686"
+          CIBW_ARCHS_MACOS: "x86_64 arm64"
+          CIBW_BUILD_FRONTEND: "pip; args: --no-build-isolation"
+          CIBW_BEFORE_BUILD: python -m pip install numpy==1.26.4 "setuptools<75" wheel versioneer
+          CIBW_TEST_REQUIRES: numpy==1.26.4
+          CIBW_TEST_COMMAND: >-
+            python -c "import radiomics; from radiomics import _cmatrices, _cshape;
+            assert radiomics.__version__ == 'v3.1.0', radiomics.__version__"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl

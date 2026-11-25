@@ -14,7 +14,7 @@ dependencies = [
     "scipy>=1.10",
     "pandas>=2.0",
     "SimpleITK>=2.3",
-    "pyradiomics @ git+https://github.com/AIM-Harvard/pyradiomics.git@v3.1.0",
+    "pyradiomics>=3.0.1a1",                             # release 3.1.0: from wheels/, or built from its tag, which labels itself 3.0.1a1 (README)
     "scikit-image>=0.22",
     "trimesh>=4.0",
     "PyYAML>=6.0",
