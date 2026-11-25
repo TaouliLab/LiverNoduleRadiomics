@@ -1,0 +1,16 @@
+# Versions the models were developed with. Radiomic feature values depend on the first block.
+numpy==1.26.4
+scipy==1.15.3
+SimpleITK==2.5.8
+PyWavelets==1.9.0
+scikit-image==0.26.0
+trimesh==5.2.1
+pykwalify==1.8.0
+six==1.17.0
+
+xgboost-cpu==2.1.4
+xgboost==2.1.4
+pandas==2.2.3
+dcm2niix==1.0.20261029
+pydicom==3.0.2
+nnunetv2==2.6.4

@@ -1,0 +1,14 @@
+# Copy to <experiment>/config.yaml and set the paths for this machine.
+images: /path/to/ImagesAndSegmentations        # one folder per exam; read-only
+sheet: /path/to/collection_sheet.xlsx          # data collection workbook
+experiment: /path/to/Experiments/MM-DD-YY_V1   # every output of this run goes here
+test_patients: /path/to/test_patients.xlsx     # patients of the test set (column MRN); all other patients are development
+scanner_sheet: /path/to/mri_metadata.xlsx      # optional: scanner of each exam (DICOM header export), for the scanner tables
+reader_sheets:                                 # optional: independent reads of the semantic features, for reader agreement
+  Reader 2: /path/to/collection_sheet_reader_2.xlsx
+  Reader 3: /path/to/collection_sheet_reader_3.xlsx
+example_lesions: []                            # optional: study IDs of lesions shown as case examples (SHAP waterfall)
+second_reader_masks: /path/to/reader2           # optional: a second reader's masks, <lesion_id>/<sequence>.nii.gz, for reader agreement
+
+seed: 20261119               # study IDs depend on it; keep it to reuse masks and features of an earlier experiment
+workers: 12                  # total CPU threads for batch steps; keep modest on a shared server

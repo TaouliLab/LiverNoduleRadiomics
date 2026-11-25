@@ -1,0 +1,34 @@
+# Radiomics extraction settings of the study (PyRadiomics 3.1.0, 3D).
+# Every image type and every non-deprecated feature of each class is extracted: 1,874 features per sequence.
+imageType:
+  Original: {}
+  LoG: {}            # sigma values below
+  Wavelet: {}        # wavelet, level and start_level below
+  Square: {}
+  SquareRoot: {}
+  Logarithm: {}
+  Exponential: {}
+  Gradient: {}
+  LBP2D: {}          # defaults: radius 1, 8 samples
+  LBP3D: {}          # defaults: 2 levels, icosphere radius 1, subdivision 1
+featureClass:
+  shape:
+  firstorder:
+  glcm:
+  glrlm:
+  glszm:
+  gldm:
+  ngtdm:
+setting:
+  normalize: true                    # z-score over the whole image ...
+  normalizeScale: 100                # ... scaled to a standard deviation of 100
+  resampledPixelSpacing: [1, 1, 1]   # mm; B-spline for the image, nearest neighbour for the mask
+  preCrop: true
+  binWidth: 25
+  minimumROISize: 5
+  sigma: [1.5, 2.5]                  # LoG, mm
+  wavelet: coif1
+  level: 1
+  start_level: 0
+  distances: [1, 2]                  # GLCM and NGTDM neighbour distances, voxels
+  force2D: false
