@@ -4,7 +4,7 @@ name: Tests
 on:
   workflow_dispatch:
   push:
-    branches: [main, windows-install]
+    branches: [main]
 
 jobs:
   install-and-test:

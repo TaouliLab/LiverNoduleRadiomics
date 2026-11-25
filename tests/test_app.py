@@ -243,7 +243,7 @@ def test_form_predict_result_export_new_case(client, study, tmp_path):
 
     exported = client.post("/api/case/export", json={"folder": str(tmp_path / "exports")}).json()["folder"]
     assert exported == str(tmp_path / "exports" / f"livernoduleclf_{case['id']}")
-    names = {str(p.relative_to(exported)) for p in (tmp_path / "exports").rglob("*") if p.is_file()}
+    names = {p.relative_to(exported).as_posix() for p in (tmp_path / "exports").rglob("*") if p.is_file()}
     assert {"result.json", "probability.png", "waterfall.png", "report.pdf", "lesion.nii.gz",
             "masks/pre_lesion.nii.gz", "masks/aphe_lesion.nii.gz"} <= names
 

@@ -4,9 +4,7 @@ name: PyRadiomics wheels
 # builds release 3.1.0 from its official source for the platforms of the tool. The wheels are kept in wheels/, and
 # `pip install --find-links wheels ...` (see the README) then needs no compiler.
 on:
-  workflow_dispatch:
-  push:
-    paths: [".github/workflows/wheels.yml"]
+  workflow_dispatch:                # run by hand when the wheels have to be rebuilt; copy the artifacts into wheels/
 
 env:
   COMMIT: 6a761c4eb01905cfcb1139b0b158547c55edd4df      # tag v3.1.0 of AIM-Harvard/pyradiomics
