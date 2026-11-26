@@ -220,8 +220,16 @@ def _candidates(table: pd.DataFrame) -> list:
 
 AGE_SPLIT = 60                           # years; the split behind the age rows of Table 3 and Table S7
 AGE_GROUP = f"Age ≥ {AGE_SPLIT} years"
-COMPOSITE = ("LI-RADS 4 (vs LI-RADS 3)", "FIB-4", "MELD 3.0", "Child-Pugh score")
-DUPLICATES = ("Age, years", "INR", "Child-Pugh class B (vs A)", "Child-Pugh class C (vs A)")     # second codings of a variable in the model
+_LIVER_FUNCTION = ("Albumin, g/dL", "Total bilirubin, mg/dL", "INR", "Prothrombin time, s")
+# A composite score, or a second coding of a variable -> the variables it is computed from or repeats. In an adjusted
+# model it takes their place, so that it is never adjusted for its own components.
+IN_PLACE_OF = {
+    "LI-RADS 4 (vs LI-RADS 3)": ("APHE", "Non-peripheral washout", "Enhancing capsule", "HBP hypointensity", "Restricted diffusion",
+                                 "Mild-moderate T2 hyperintensity", "Lesion size, mm"),
+    "FIB-4": ("Age, years", AGE_GROUP, "AST, U/L", "ALT, U/L", "Platelet count, 10⁹/L"),
+    "MELD 3.0": _LIVER_FUNCTION + ("Serum creatinine, mg/dL", "Serum sodium, mmol/L", "Male sex"),
+    "Child-Pugh score": _LIVER_FUNCTION, "Child-Pugh class B (vs A)": _LIVER_FUNCTION, "Child-Pugh class C (vs A)": _LIVER_FUNCTION,
+    "Age, years": (AGE_GROUP,), "INR": ("Prothrombin time, s",)}
 
 
 def _plausible(table: pd.DataFrame) -> tuple[pd.DataFrame, int]:
@@ -242,15 +250,18 @@ def _plausible(table: pd.DataFrame) -> tuple[pd.DataFrame, int]:
 
 def associations(table: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame:
     """Per variable: distribution by outcome, odds ratio from a univariable logistic GEE (intercept, patients as
-    clusters, independence working correlation, robust standard errors), AUC with a patient-bootstrap interval, and
-    the odds ratio from one multivariable GEE.
+    clusters, independence working correlation, robust standard errors), AUC with a patient-bootstrap interval, and an
+    adjusted odds ratio.
 
-    Continuous variables are scaled to one standard deviation. The multivariable model holds the variables with a
-    univariable p below 0.05. Etiology enters as one variable (each level against the last one) when one of its levels
-    is among them. The composite scores (`COMPOSITE`) are computed from other variables of the table and are not
-    entered, nor is a second coding of a variable that is (`DUPLICATES`). Distributions and AUCs use the values as
-    recorded; the regression models leave out the few values outside a plausible range, which would otherwise dominate
-    them."""
+    Every adjusted odds ratio comes from the same adjustment set: the variables with a univariable p below 0.05 that
+    are neither a composite score nor a second coding (`IN_PLACE_OF`), etiology among them as one variable when one of
+    its levels is. A variable of the set is read from the model of the set. Any other variable is added to it. A
+    composite score or a second coding takes the place of the variables it is computed from, and the indicator of one
+    etiology takes the place of etiology, so that its odds ratio is, as in the univariable column, against all other
+    etiologies.
+
+    Continuous variables are scaled to one standard deviation. Distributions and AUCs use the values as recorded; the
+    regression models leave out the few values outside a plausible range, which would otherwise dominate them."""
     data, spec = _candidates(table)
     clean, removed = _plausible(table)
     scaled, _ = _candidates(clean)
@@ -279,18 +290,26 @@ def associations(table: pd.DataFrame, n_boot: int = 2000) -> pd.DataFrame:
     out = pd.DataFrame(rows).set_index("variable")
 
     significant = out.index[out["p_uni"] < 0.05]
-    entered = [v for v in significant if v not in COMPOSITE + DUPLICATES and not v.startswith("Etiology")]
-    if any(v.startswith("Etiology") for v in significant):
-        entered += [f"Etiology: {name}" for name in ETIOLOGY[:-1]]
-    fit = stats.gee_logistic(frame, "malignant", entered, "patient")
-    for variable, result in fit.iterrows():
-        out.loc[variable, ["or_multi", "or_multi_low", "or_multi_high", "p_multi"]] = (
-            result["odds_ratio"], result["low"], result["high"], result["p"])
-    used = frame[entered + ["malignant"]].dropna()
-    model = {"variables": entered, "lesions": fit.attrs["n"], "malignant": int(used["malignant"].sum()),
-             "largest_vif": round(stats.largest_vif(used[entered]), 2)}
+    etiology = [f"Etiology: {name}" for name in ETIOLOGY[:-1]] if any(v.startswith("Etiology") for v in significant) else []
+    adjustment = [v for v in significant if v not in IN_PLACE_OF and not v.startswith("Etiology")] + etiology
+    whole = stats.gee_logistic(frame, "malignant", adjustment, "patient")
+    replaced = {}
+    for variable in out.index:
+        if variable in adjustment and not variable.startswith("Etiology"):
+            fit, result = whole, whole.loc[variable]
+        else:
+            leave = set(IN_PLACE_OF.get(variable, ())) | (set(etiology) if variable.startswith("Etiology") else set())
+            fit = stats.gee_logistic(frame, "malignant", [v for v in adjustment if v not in leave] + [variable], "patient")
+            result = fit.loc[variable]
+            if variable in IN_PLACE_OF:
+                replaced[variable] = [v for v in adjustment if v in leave]
+        out.loc[variable, ["or_multi", "or_multi_low", "or_multi_high", "p_multi", "n_multi"]] = (
+            result["odds_ratio"], result["low"], result["high"], result["p"], fit.attrs["n"])
+    used = frame[adjustment + ["malignant"]].dropna()
+    summary = {"variables": adjustment, "lesions": whole.attrs["n"], "malignant": int(used["malignant"].sum()),
+               "largest_vif": round(stats.largest_vif(used[adjustment]), 2)}
     out = out.reset_index()[["section"] + [c for c in ["variable"] + list(out.columns) if c != "section"]]
-    out.attrs.update(model=model, implausible_values_not_in_models=removed)
+    out.attrs.update(adjustment=summary, in_place_of=replaced, implausible_values_not_in_models=removed)
     return out
 
 
