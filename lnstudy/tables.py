@@ -57,9 +57,11 @@ def _mean_sd(values, digits: int = 1) -> str:
     return f"{values.mean():.{digits}f} ± {values.std():.{digits}f}" if len(values) else "–"
 
 
-def _count(flag) -> str:
+def _count(flag, total: int | None = None) -> str:
+    """Count and percentage of a yes/no variable: of the recorded values, or of `total` when it is given."""
     flag = pd.Series(flag).dropna()
-    return f"{int(flag.sum())} ({100 * flag.mean():.1f}%)" if len(flag) else "–"
+    total = len(flag) if total is None else total
+    return f"{int(flag.sum())} ({100 * flag.sum() / total:.1f}%)" if total else "–"
 
 
 def _p(value: float) -> str:
@@ -85,7 +87,11 @@ def _test_categories(values: pd.Series, group: pd.Series) -> float:
 
 # --- Table 1: cohort by set -----------------------------------------------------------------------------------------
 def characteristics(table: pd.DataFrame) -> pd.DataFrame:
-    """Patients (their first examination) and lesions, overall and by set, with a test of development against test."""
+    """Patients (their first examination) and lesions, overall and by set, with a test of development against test.
+
+    Percentages are of all patients or lesions of the set, as in Table 1 of the article, so a value that is not recorded
+    counts in the denominator; a race or an etiology that is not recorded is counted as Other, so that the levels add up
+    to the set. The tests use the recorded values."""
     patients = table.sort_values(["exam_year", "exam_id"]).drop_duplicates("patient_id")
     longest = table.groupby("patient_id")["followup_months"].max()
     patients = patients.assign(followup=patients["patient_id"].map(longest))
@@ -98,17 +104,19 @@ def characteristics(table: pd.DataFrame) -> pd.DataFrame:
             text = {name: _mean_sd(s) for name, s in series.items()}
             p = _test_numeric(series["development"], series["test"])
         elif kind == "binary":
-            text = {name: _count(s) for name, s in series.items()}
+            text = {name: _count(s, len(cells[name])) for name, s in series.items()}
             both = frame[frame["split"] != "all"]
             p = _test_categories(value(both), both["split"])
         else:                                                   # count only
             text, p = {name: str(len(part)) for name, part in cells.items()}, np.nan
         rows.append({"section": section, "variable": label, **text, "p": _p(p)})
 
-    def levels(section, label, frame, column, names, coded):
+    def levels(section, label, frame, column, names, coded, rest=None):
         both = frame.dropna(subset=[column])
         rows.append({"section": section, "variable": label, "all": "", "development": "", "test": "",
                      "p": _p(_test_categories(both[column], both["split"]))})
+        if rest is not None:                                    # counted with the level `rest` when it is not recorded
+            frame = frame.assign(**{column: frame[column].fillna(coded(rest))})
         for name in names:
             add(section, f"  {name}", frame, lambda part, n=name: (part[column].dropna() == coded(n)), "binary")
             rows[-1]["p"] = ""
@@ -120,9 +128,9 @@ def characteristics(table: pd.DataFrame) -> pd.DataFrame:
     add("Patients", "Diabetes", patients, lambda t: t["diabetes"].dropna() == 1, "binary")
     add("Patients", "History of treated HCC (≥12 months)", patients, lambda t: t["history_of_hcc"].dropna() == 1, "binary")
     choices = lambda name: clinical.BY_NAME[name].choices  # noqa: E731
-    levels("Patients", "Race", patients, "race", RACE, lambda n: choices("race").index(n))
-    add("Patients", "Hispanic ethnicity", patients, lambda t: t["ethnicity"].dropna() == 0, "binary")
-    levels("Patients", "Etiology of liver disease", patients, "etiology", ETIOLOGY, lambda n: choices("etiology").index(n))
+    levels("Patients", "Race", patients, "race", RACE, lambda n: choices("race").index(n), rest="Other")
+    add("Patients", "Non-Hispanic ethnicity", patients, lambda t: t["ethnicity"].dropna() == 1, "binary")
+    levels("Patients", "Etiology of liver disease", patients, "etiology", ETIOLOGY, lambda n: choices("etiology").index(n), rest="Other")
     add("Patients", "AFP, ng/mL", patients, lambda t: t["afp"], "numeric")
     add("Patients", "MELD 3.0", patients, lambda t: t["meld"], "numeric")
     add("Patients", "FIB-4", patients, lambda t: t["fib4"], "numeric")
