@@ -218,7 +218,7 @@ def _candidates(table: pd.DataFrame) -> list:
     return data, spec
 
 
-AGE_SPLIT = 60                           # years; the split behind the age rows of Table 3 and Table S7
+AGE_SPLIT = 60                           # years; the split behind the age rows of Table 3 and Supplementary Table S8
 AGE_GROUP = f"Age ≥ {AGE_SPLIT} years"
 _LIVER_FUNCTION = ("Albumin, g/dL", "Total bilirubin, mg/dL", "INR", "Prothrombin time, s")
 # A composite score, or a second coding of a variable -> the variables it is computed from or repeats. In an adjusted
