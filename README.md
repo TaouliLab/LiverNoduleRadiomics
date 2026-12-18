@@ -1,5 +1,7 @@
 # LiverNoduleRadiomics
 
+[![DOI](https://img.shields.io/badge/DOI-10.3390%2Fcancers18244055-blue)](https://doi.org/10.3390/cancers18244055)
+
 Estimates the probability that an indeterminate liver observation (LI-RADS 3 or 4) on gadoxetate-enhanced MRI is
 malignant, from MRI radiomics, clinical variables and imaging findings. It ships as a local app and a command line
 tool. Everything runs on your computer; no image or patient data leaves it.
