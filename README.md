@@ -6,8 +6,7 @@ Estimates the probability that an indeterminate liver observation (LI-RADS 3 or 
 malignant, from MRI radiomics, clinical variables and imaging findings. It ships as a local app and a command line
 tool. Everything runs on your computer; no image or patient data leaves it.
 
-The method and its evaluation are described in Yuce et al., *Cancers* 2026, 18(24), 4055,
-[doi:10.3390/cancers18244055](https://doi.org/10.3390/cancers18244055) (see "License and citation").
+The method and its evaluation are described in Yuce et al., *Cancers* 2026, 18(24), 4055 (see "License and citation").
 
 The repository has two packages: `livernoduleclf` (the tool and app, also used by the study for mask transfer, feature
 extraction and prediction) and `lnstudy` (the code of the study: cohort, feature selection, model development,
