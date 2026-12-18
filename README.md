@@ -4,6 +4,9 @@ Estimates the probability that an indeterminate liver observation (LI-RADS 3 or 
 malignant, from MRI radiomics, clinical variables and imaging findings. It ships as a local app and a command line
 tool. Everything runs on your computer; no image or patient data leaves it.
 
+The method and its evaluation are described in Yuce et al., *Cancers* 2026, 18(24), 4055,
+[doi:10.3390/cancers18244055](https://doi.org/10.3390/cancers18244055) (see "License and citation").
+
 The repository has two packages: `livernoduleclf` (the tool and app, also used by the study for mask transfer, feature
 extraction and prediction) and `lnstudy` (the code of the study: cohort, feature selection, model development,
 statistics, tables and figures; see "Reproduce the study").
@@ -230,4 +233,26 @@ pytest tests
 The code and the model are licensed under CC BY-NC 4.0 (see `LICENSE`): free to use and adapt for non-commercial
 purposes with attribution. LiverSegMRI, PyRadiomics, TabPFN and the other dependencies have their own licenses.
 
-The associated article is under review. Its reference will be added here once it is published.
+If you use the tool, the models or the code, please cite the article:
+
+> Yuce, M.; Meribout, A.; Pavuluri, S.; Rahi, R.E.; Altinmakas, E.; Lewis, S.; Singal, A.G.; Kanwal, F.; Villanueva, A.;
+> Taouli, B. A Multi-Modal Machine Learning Approach Integrating MRI Radiomics Predicts Malignancy in Indeterminate Liver
+> Nodules in Cirrhosis: A Single-Center Exploratory Study. *Cancers* **2026**, *18*, 4055.
+> https://doi.org/10.3390/cancers18244055
+
+```bibtex
+@article{yuce2026livernodule,
+  author  = {Yuce, Murat and Meribout, Anis and Pavuluri, Swathi and Rahi, Rayane El and Altinmakas, Emre and
+             Lewis, Sara and Singal, Amit G. and Kanwal, Fasiha and Villanueva, Augusto and Taouli, Bachir},
+  title   = {A Multi-Modal Machine Learning Approach Integrating {MRI} Radiomics Predicts Malignancy in
+             Indeterminate Liver Nodules in Cirrhosis: A Single-Center Exploratory Study},
+  journal = {Cancers},
+  year    = {2026},
+  volume  = {18},
+  number  = {24},
+  pages   = {4055},
+  doi     = {10.3390/cancers18244055}
+}
+```
+
+The same reference is in `CITATION.cff`, which GitHub shows under "Cite this repository".

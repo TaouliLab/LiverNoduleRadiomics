@@ -38,6 +38,7 @@ study = ["scikit-learn>=1.6,<1.7", "optuna>=4.5,<5", "statsmodels>=0.14", "tabpf
 
 [project.urls]
 Repository = "https://github.com/TaouliLab/LiverNoduleRadiomics"
+Article = "https://doi.org/10.3390/cancers18244055"
 
 [project.scripts]
 livernoduleclf = "livernoduleclf.cli:main"

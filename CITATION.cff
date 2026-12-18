@@ -1,0 +1,46 @@
+# How to cite this repository: the article that describes the method and its evaluation.
+cff-version: 1.2.0
+message: "If you use the tool, the models or the code, please cite the article below."
+type: software
+title: "LiverNoduleRadiomics"
+version: "0.1.0"
+license: CC-BY-NC-4.0
+repository-code: "https://github.com/TaouliLab/LiverNoduleRadiomics"
+authors:
+  - name: "The LiverNoduleRadiomics authors"
+preferred-citation:
+  type: article
+  title: "A Multi-Modal Machine Learning Approach Integrating MRI Radiomics Predicts Malignancy in Indeterminate Liver Nodules in Cirrhosis: A Single-Center Exploratory Study"
+  authors:
+    - family-names: "Yuce"
+      given-names: "Murat"
+    - family-names: "Meribout"
+      given-names: "Anis"
+    - family-names: "Pavuluri"
+      given-names: "Swathi"
+    - family-names: "Rahi"
+      given-names: "Rayane El"
+    - family-names: "Altinmakas"
+      given-names: "Emre"
+    - family-names: "Lewis"
+      given-names: "Sara"
+    - family-names: "Singal"
+      given-names: "Amit G."
+    - family-names: "Kanwal"
+      given-names: "Fasiha"
+    - family-names: "Villanueva"
+      given-names: "Augusto"
+    - family-names: "Taouli"
+      given-names: "Bachir"
+  journal: "Cancers"
+  publisher:
+    name: "MDPI"
+  issn: "2072-6694"
+  year: 2026
+  month: 12
+  date-published: "2026-12-18"
+  volume: 18
+  issue: 24
+  start: 4055
+  doi: "10.3390/cancers18244055"
+  url: "https://www.mdpi.com/2072-6694/18/24/4055"
